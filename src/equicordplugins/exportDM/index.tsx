@@ -7,10 +7,11 @@
 import "./styles.css";
 
 import { addHeaderBarButton, HeaderBarButton, removeHeaderBarButton } from "@api/HeaderBar";
+import { Heading } from "@components/Heading";
 import { EquicordDevs } from "@utils/constants";
 import definePlugin from "@utils/types";
 import { findByPropsLazy } from "@webpack";
-import { ChannelStore, Forms, IconUtils, MessageStore, Modal, openModal, useEffect, UserStore, useState } from "@webpack/common";
+import { ChannelStore, IconUtils, MessageStore, Modal, openModal, useEffect, UserStore, useState } from "@webpack/common";
 
 const AuthenticationStore = findByPropsLazy("getToken");
 
@@ -439,7 +440,7 @@ function ExportDMModal({ rootProps }: { rootProps: any; }) {
                     )}
                 </div>
 
-                <Forms.FormTitle tag="h5" className="edm-label">Choose a conversation</Forms.FormTitle>
+                <Heading tag="h5" className="edm-label">Choose a conversation</Heading>
                 <div className="edm-channel-list">
                     {filtered.length === 0 && (
                         <div className="edm-empty">
@@ -479,7 +480,7 @@ function ExportDMModal({ rootProps }: { rootProps: any; }) {
                     </label>
                 </div>
 
-                <Forms.FormTitle tag="h5" className="edm-label">Export format</Forms.FormTitle>
+                <Heading tag="h5" className="edm-label">Export format</Heading>
                 <div className="edm-format-row">
                     {FORMATS.map(f => (
                         <button key={f.key}

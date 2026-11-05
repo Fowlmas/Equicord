@@ -8,12 +8,15 @@ import "./styles.css";
 
 import { addContextMenuPatch, NavContextMenuPatchCallback, removeContextMenuPatch } from "@api/ContextMenu";
 import { definePluginSettings } from "@api/Settings";
+import { Button } from "@components/Button";
 import { Divider } from "@components/Divider";
 import { FormSwitch } from "@components/FormSwitch";
+import { Heading } from "@components/Heading";
+import { Paragraph } from "@components/Paragraph";
 import { EquicordDevs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
 import { findByPropsLazy, findStoreLazy } from "@webpack";
-import { Button, Forms, GuildStore, IconUtils, Menu, Modal, openModal, React, RestAPI, Select, showToast, useMemo, useRef, UserStore, useState } from "@webpack/common";
+import { GuildStore, IconUtils, Menu, Modal, openModal, React, RestAPI, Select, showToast, useMemo, useRef, UserStore, useState } from "@webpack/common";
 
 const PermissionStore = findStoreLazy("PermissionStore");
 const AuthenticationStore = findByPropsLazy("getToken");
@@ -521,7 +524,7 @@ function ServerClonerUI({ initialSourceId = "" }: { initialSourceId?: string; })
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
             <div>
-                <Forms.FormTitle>Source server</Forms.FormTitle>
+                <Heading>Source server</Heading>
                 <Select
                     options={allGuilds}
                     placeholder="Choose a server..."
@@ -532,11 +535,11 @@ function ServerClonerUI({ initialSourceId = "" }: { initialSourceId?: string; })
             </div>
 
             <div>
-                <Forms.FormTitle>Target server (ADMIN required)</Forms.FormTitle>
+                <Heading>Target server (ADMIN required)</Heading>
                 {adminGuilds.length === 0 ? (
-                    <Forms.FormText style={{ color: "var(--text-danger)" }}>
+                    <Paragraph style={{ color: "var(--text-danger)" }}>
                         No server with ADMIN permission found.
-                    </Forms.FormText>
+                    </Paragraph>
                 ) : (
                     <Select
                         options={adminGuilds}
@@ -551,7 +554,7 @@ function ServerClonerUI({ initialSourceId = "" }: { initialSourceId?: string; })
             <Divider />
 
             <div>
-                <Forms.FormTitle>Cloning options</Forms.FormTitle>
+                <Heading>Cloning options</Heading>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 24px" }}>
                     {SWITCH_OPTS.map(o => (
                         <FormSwitch
@@ -570,8 +573,7 @@ function ServerClonerUI({ initialSourceId = "" }: { initialSourceId?: string; })
 
             <div style={{ display: "flex", gap: 8 }}>
                 <Button
-                    size={Button.Sizes.MEDIUM}
-                    color={running ? Button.Colors.PRIMARY : Button.Colors.BRAND}
+                    variant={running ? "secondary" : "primary"}
                     disabled={!sourceId || !targetId || running}
                     onClick={startClone}
                     style={{ flex: 1 }}
@@ -580,8 +582,7 @@ function ServerClonerUI({ initialSourceId = "" }: { initialSourceId?: string; })
                 </Button>
                 {running && (
                     <Button
-                        size={Button.Sizes.MEDIUM}
-                        color={Button.Colors.RED}
+                        variant="dangerPrimary"
                         onClick={stopClone}
                         style={{ minWidth: 120 }}
                     >
