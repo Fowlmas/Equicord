@@ -42,7 +42,9 @@
     cursor: pointer !important;
 }
 
-.stream-proof-enabled [class*="privateChannels_"] [class*="channel_"][class*="interactive_"]:not(.stream-proof-revealed) {
+.stream-proof-enabled
+    [class*="privateChannels_"]
+    [class*="channel_"][class*="interactive_"]:not(.stream-proof-revealed) {
     filter: blur(8px);
     transition: filter 0.2s ease-in-out;
     cursor: pointer !important;

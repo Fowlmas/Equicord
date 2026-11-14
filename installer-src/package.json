@@ -1,7 +1,7 @@
 {
     "name": "equicord-installer",
-    "private": true,
     "version": "1.0.0",
+    "private": true,
     "description": "Standalone installer for Equicord",
     "main": "main.js",
     "scripts": {
