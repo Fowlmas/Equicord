@@ -14,7 +14,7 @@ import { isTruthy } from "@utils/guards";
 import { Logger } from "@utils/Logger";
 import definePlugin from "@utils/types";
 import type { Role } from "@vencord/discord-types";
-import { findByPropsLazy } from "@webpack";
+import { findByCodeLazy, findByPropsLazy, findStoreLazy } from "@webpack";
 import { Constants, GuildRoleStore, IconUtils, Popout, RestAPI, ScrollerThin, useEffect, useRef, UserStore, useState, useStateFromStores } from "@webpack/common";
 
 const logger = new Logger("ClickableRoles");
@@ -22,8 +22,9 @@ const logger = new Logger("ClickableRoles");
 const cl = classNameFactory("vc-clickableroles-");
 
 const GuildActions = findByPropsLazy("requestMembersById", "banUser");
+const GuildRoleMemberCountStore = findStoreLazy("GuildRoleMemberCountStore");
+const fetchRoleMemberCounts = findByCodeLazy("GUILD_ROLE_MEMBER_COUNT_FETCH_START");
 
-const MAX_VISIBLE_MEMBERS = 20;
 const CACHE_TTL = 60_000;
 
 const memberCache = new Map<string, { ids: string[]; timestamp: number; }>();
@@ -45,36 +46,34 @@ function RoleMembersList({ roleId, guildId, closePopout, setPopoutRef }: { roleI
 
     const role = useStateFromStores([GuildRoleStore], () => GuildRoleStore.getRole(guildId, roleId));
 
-    const [totalCount, setTotalCount] = useState(0);
+    const roleMemberCount = useStateFromStores([GuildRoleMemberCountStore], () => GuildRoleMemberCountStore.getRoleMemberCount(guildId)?.[roleId] as number | undefined);
+    const totalCount = roleMemberCount ?? memberIds.length;
 
     useEffect(() => {
         let cancelled = false;
+        fetchRoleMemberCounts(guildId);
+
+        const showMembers = (ids: string[]) => {
+            setMemberIds(ids);
+            const missingIds = ids.filter(id => !UserStore.getUser(id));
+            if (missingIds.length) GuildActions.requestMembersById(guildId, missingIds, false);
+            setLoading(false);
+        };
 
         const cached = getCachedMemberIds(guildId, roleId);
-        if (cached) {
-            setTotalCount(cached.length);
-            const visible = cached.slice(0, MAX_VISIBLE_MEMBERS);
-            setMemberIds(visible);
-            if (visible.length) GuildActions.requestMembersById(guildId, visible, false);
+        if (cached) showMembers(cached);
+        else RestAPI.get({
+            url: Constants.Endpoints.GUILD_ROLE_MEMBER_IDS(guildId, roleId),
+        }).then(res => {
+            if (cancelled) return;
+            const ids = res.body as string[];
+            setCachedMemberIds(guildId, roleId, ids);
+            showMembers(ids);
+        }).catch(e => {
+            if (cancelled) return;
+            logger.error("Failed to fetch role members", e);
             setLoading(false);
-        } else {
-            RestAPI.get({
-                url: Constants.Endpoints.GUILD_ROLE_MEMBER_IDS(guildId, roleId),
-            }).then(res => {
-                if (cancelled) return;
-                const ids = res.body as string[];
-                setCachedMemberIds(guildId, roleId, ids);
-                setTotalCount(ids.length);
-                const visible = ids.slice(0, MAX_VISIBLE_MEMBERS);
-                setMemberIds(visible);
-                if (visible.length) GuildActions.requestMembersById(guildId, visible, false);
-                setLoading(false);
-            }).catch(e => {
-                if (cancelled) return;
-                logger.error("Failed to fetch role members", e);
-                setLoading(false);
-            });
-        }
+        });
 
         return () => { cancelled = true; };
     }, [guildId, roleId]);
@@ -93,10 +92,10 @@ function RoleMembersList({ roleId, guildId, closePopout, setPopoutRef }: { roleI
                 <span className={cl("count")}>{totalCount}</span>
             </div>
             <ScrollerThin className={cl("list")} fade>
-                {loading ? (
-                    <div className={cl("empty")}>Loading members...</div>
-                ) : users.length === 0 ? (
+                {!loading && memberIds.length === 0 ? (
                     <div className={cl("empty")}>No members found.</div>
+                ) : users.length === 0 ? (
+                    <div className={cl("empty")}>Loading members...</div>
                 ) : users.map(user => (
                     <div
                         key={user.id}
@@ -110,8 +109,8 @@ function RoleMembersList({ roleId, guildId, closePopout, setPopoutRef }: { roleI
                         <span>{user.globalName ?? user.username}</span>
                     </div>
                 ))}
-                {totalCount > MAX_VISIBLE_MEMBERS && (
-                    <div className={cl("overflow")}>and {totalCount - MAX_VISIBLE_MEMBERS} more</div>
+                {users.length > 0 && totalCount > users.length && (
+                    <div className={cl("overflow")}>and {totalCount - users.length} more</div>
                 )}
             </ScrollerThin>
         </div>

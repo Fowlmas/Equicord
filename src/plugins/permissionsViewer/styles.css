@@ -43,7 +43,9 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    flex: 0 0 200px;
+    flex: 0 1 max-content;
+    min-width: 200px;
+    max-width: 40%;
     max-height: 100%;
     min-height: 0;
     overflow: auto;
@@ -71,9 +73,8 @@
 }
 
 .vc-permviewer-modal-list-item-text {
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .vc-permviewer-modal-role-circle {
